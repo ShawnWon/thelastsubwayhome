@@ -522,13 +522,25 @@ function playMoodCue(mood){
    osc.start(now+delay);osc.stop(now+delay+dur+0.05);
   });
  }else if(mood==="ending"){
-  // Slow descending somber minor progression
-  [[220,0,1.4],[196,0.9,1.4],[174.61,1.8,1.5],[164.81,2.7,2.0]].forEach(([f,delay,dur])=>{
+  // Melancholic A-minor lament melody with soft warm bass
+  const melody=[[329.63,0,1.1],[261.63,0.75,1.0],[246.94,1.5,0.9],[220,2.2,1.4],[196,3.3,1.0],[174.61,4.05,1.1],[164.81,4.9,2.2]];
+  const bass=[[110,0,2.1],[87.31,2.2,2.1],[82.41,4.4,2.6]];
+  melody.forEach(([f,delay,dur])=>{
+   const osc=sfxCtx.createOscillator(),g=sfxCtx.createGain();
+   osc.type="triangle";
+   osc.frequency.setValueAtTime(f,now+delay);
+   g.gain.setValueAtTime(0.001,now+delay);
+   g.gain.linearRampToValueAtTime(0.045,now+delay+0.08);
+   g.gain.exponentialRampToValueAtTime(0.001,now+delay+dur);
+   osc.connect(g);g.connect(sfxCtx.destination);
+   osc.start(now+delay);osc.stop(now+delay+dur+0.05);
+  });
+  bass.forEach(([f,delay,dur])=>{
    const osc=sfxCtx.createOscillator(),g=sfxCtx.createGain();
    osc.type="sine";
    osc.frequency.setValueAtTime(f,now+delay);
    g.gain.setValueAtTime(0.001,now+delay);
-   g.gain.linearRampToValueAtTime(0.05,now+delay+0.2);
+   g.gain.linearRampToValueAtTime(0.035,now+delay+0.25);
    g.gain.exponentialRampToValueAtTime(0.001,now+delay+dur);
    osc.connect(g);g.connect(sfxCtx.destination);
    osc.start(now+delay);osc.stop(now+delay+dur+0.05);
