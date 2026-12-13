@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-P5C47R86');</script>
+<!-- End Google Tag Manager -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Last Subway Home | 最后一班回家的地铁</title>
@@ -56,7 +63,7 @@ linear-gradient(180deg,#3b4148,#15191e 65%);min-height:600px}
 .modal{width:100%;max-width:650px;max-height:calc(100vh - 32px);overflow-y:auto;margin:auto;background:#1a1c20;border:1px solid #8d765f;border-radius:14px;padding:24px;box-shadow:0 20px 80px #000}
 .modal h2{color:var(--gold);margin:6px 0 12px;font-size:clamp(20px,4.5vw,26px)}.modal p{line-height:1.65;color:#eee2d5;font-size:15px}
 .modal button{background:#9d463e;color:white;border:0;border-radius:8px;padding:12px 20px;margin-top:8px}
-@media(max-width:650px){.modal{padding:18px;border-radius:12px}.modal p{font-size:14px;line-height:1.6}.modal button{width:100%}}
+@media(max-width:650px){.modal{padding:18px;border-radius:12px}.modal p{font-size:14px;line-height:1.6}.modal button{width:100%}.stage[class*="phase-"] .platform-scene{background-size:cover!important;background-position:center center!important}}
 @media(max-width:650px){.app{padding:10px}.scene-inner{min-height:680px;padding:14px}.actors{padding-top:100px;gap:5px}.actor{width:32%}.actor img{height:190px}.actor .name{font-size:11px}.choices{grid-template-columns:1fr}.dialogue{padding:14px}.backdrop{min-height:680px}.top{align-items:flex-start}.route{right:12px;top:86px;font-size:11px}.windows{top:130px;height:160px}}
 
 /* Side-view station environment */
@@ -175,7 +182,20 @@ linear-gradient(180deg,#3b4148,#15191e 65%);min-height:600px}
 .stage.phase-0 .track-bed,.stage.phase-0 .platform-columns{display:none}
 .stage.phase-0 .platform-scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#090d1260,transparent 45%,#090d1240),linear-gradient(0deg,#080b10a8,transparent 52%)}
 .stage.phase-1 .platform-scene{background:radial-gradient(ellipse at 75% 24%,#e8c58a55,transparent 32%),linear-gradient(180deg,#59616a 0 8%,#a79c8a 8% 42%,#41474d 42% 46%,#242a30 46% 100%)}
-.stage.phase-2 .platform-scene{background:linear-gradient(180deg,#202a34 0 44%,#14191f 44% 100%)}
+.stage.phase-2 .platform-scene{
+ background: #0c0e12 url('assets/images/chase-bg.jpg') center center / cover no-repeat;
+ filter: brightness(.78) saturate(.88);
+}
+.stage.phase-2 .station-wall,.stage.phase-2 .train-side,.stage.phase-2 .platform-edge,
+.stage.phase-2 .track-bed,.stage.phase-2 .platform-columns{display:none}
+.stage.phase-2 .platform-scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,11,16,.82) 0%,rgba(8,11,16,.4) 55%,rgba(8,11,16,.75) 100%);pointer-events:none}
+.stage.phase-confront .platform-scene{
+ background: #0c0e12 url('assets/images/confront-bg.jpg') center center / cover no-repeat;
+ filter: brightness(.74) contrast(1.06);
+}
+.stage.phase-confront .station-wall,.stage.phase-confront .train-side,.stage.phase-confront .platform-edge,
+.stage.phase-confront .track-bed,.stage.phase-confront .platform-columns{display:none}
+.stage.phase-confront .platform-scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,11,16,.85) 0%,rgba(8,11,16,.45) 55%,rgba(8,11,16,.78) 100%);pointer-events:none}
 .stage.phase-tragic .platform-scene{
  background: #0c0e12 url('assets/images/tragic-bg.jpg') center center / cover no-repeat;
  filter: brightness(.72) contrast(1.08);
@@ -193,6 +213,7 @@ linear-gradient(180deg,#3b4148,#15191e 65%);min-height:600px}
 .stage.phase-1 .train-side,.stage.phase-2 .train-side{display:block}
 .stage.phase-0 .scene-inner{min-height:690px}
 .stage.seat-picking .actors,.stage.seat-picking .passengers{display:none}
+.stage.seat-picking .dialogue{margin-top:auto}
 .seat-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
 .seat-options button{background:#171c25dd;border:1px solid #d7bd8a;color:#fff;border-radius:12px;padding:15px 12px;text-align:left;cursor:pointer;font:600 14px/1.45 Arial}
 .seat-options button:hover{background:#394454;border-color:#f1d9a8;transform:translateY(-2px)}
@@ -211,10 +232,14 @@ linear-gradient(180deg,#3b4148,#15191e 65%);min-height:600px}
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P5C47R86"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <div class="app">
  <header class="top">
   <div><div class="brand" id="title">The Last Subway Home</div><div class="sub" id="subtitle">A sad interactive story · 一个悲伤的互动故事</div></div>
-  <div class="controls"><button class="small" id="lang">中文</button><button class="small" id="restart">↻ <span id="restartTxt">Restart</span></button></div>
+  <div class="controls"><button class="small" id="bgmBtn" aria-label="Toggle music">🔊</button><button class="small" id="lang">中文</button><button class="small" id="restart">↻ <span id="restartTxt">Restart</span></button></div>
  </header>
  <main class="stage">
   <div class="platform-scene" aria-hidden="true">
@@ -311,8 +336,8 @@ function setLang(){const c=copy[lang];$("title").textContent=c.title;$("subtitle
 let transitionBusy=false;
 function setPhase(){
  const stage=document.querySelector(".stage");
- stage.classList.remove("phase-0","phase-1","phase-2","phase-tragic","phase-arrest");
- const p=outcome==="tragic"?"tragic":outcome==="intervened"?"arrest":scene<=1?0:scene===2?1:2;
+ stage.classList.remove("phase-0","phase-1","phase-2","phase-confront","phase-tragic","phase-arrest");
+ const p=outcome==="tragic"?"tragic":outcome==="intervened"?"arrest":scene<=1?0:scene===2?1:scene===3?2:"confront";
  stage.classList.add("phase-"+p);
 }
 function beginJourney(choice){
@@ -438,8 +463,37 @@ function endGame(){
  }
  $("again").textContent=c.restartButton;$("ending").style.display="flex";
 }
-function restart(){scene=0;history=[];started=false;seatChoice=-1;atEntrance=true;outcome="";transitionBusy=false;document.querySelector(".stage").classList.remove("transitioning","phase-tragic","phase-arrest");$("cinemaWipe").classList.remove("active");$("ending").style.display="none";render()}
+function restart(){scene=0;history=[];started=false;seatChoice=-1;atEntrance=true;outcome="";transitionBusy=false;document.querySelector(".stage").classList.remove("transitioning","phase-confront","phase-tragic","phase-arrest");$("cinemaWipe").classList.remove("active");$("ending").style.display="none";render()}
 $("lang").onclick=()=>{lang=lang==="en"?"zh":"en";setLang()};
 $("restart").onclick=restart;$("again").onclick=restart;setLang();
+
+// Subtle ambient Web Audio BGM (starts on first user interaction)
+let bgmCtx=null,bgmGain=null,bgmOn=true,bgmStarted=false;
+function startBGM(){
+ if(bgmStarted||!bgmOn)return;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ bgmCtx=new AC();
+ bgmGain=bgmCtx.createGain();
+ bgmGain.gain.value=0.05;
+ bgmGain.connect(bgmCtx.destination);
+ [110,164.81,196,261.63].forEach((freq,idx)=>{
+  const osc=bgmCtx.createOscillator();
+  const g=bgmCtx.createGain();
+  osc.type=idx===0?"sine":"triangle";
+  osc.frequency.value=freq;
+  g.gain.value=idx===0?0.45:0.15;
+  osc.connect(g);g.connect(bgmGain);
+  osc.start();
+ });
+ bgmStarted=true;
+}
+document.addEventListener("pointerdown",startBGM,{once:true});
+$("bgmBtn").onclick=()=>{
+ bgmOn=!bgmOn;
+ $("bgmBtn").textContent=bgmOn?"🔊":"🔇";
+ if(bgmOn){if(!bgmStarted)startBGM();else if(bgmGain)bgmGain.gain.value=0.05;if(bgmCtx&&bgmCtx.state==="suspended")bgmCtx.resume();}
+ else if(bgmGain){bgmGain.gain.value=0;}
+};
 </script>
 </body></html>
