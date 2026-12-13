@@ -239,7 +239,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="app">
  <header class="top">
   <div><div class="brand" id="title">The Last Subway Home</div><div class="sub" id="subtitle">A sad interactive story · 一个悲伤的互动故事</div></div>
-  <div class="controls"><button class="small" id="bgmBtn" aria-label="Toggle music">🔊</button><button class="small" id="lang">中文</button><button class="small" id="restart">↻ <span id="restartTxt">Restart</span></button></div>
+  <div class="controls"><button class="small" id="sfxBtn" aria-label="Toggle sound effects">🔊</button><button class="small" id="lang">中文</button><button class="small" id="restart">↻ <span id="restartTxt">Restart</span></button></div>
  </header>
  <main class="stage">
   <div class="platform-scene" aria-hidden="true">
@@ -375,7 +375,8 @@ function render(){
   $("chapter").textContent=lang==="en"?"AFTER A LONG SHIFT":"漫长的一班工作结束后";
   $("story").textContent=lang==="en"?"After a long shift, you step out into the night. The MRT entrance is just ahead. All you want now is to get home.":"结束了漫长的一班工作，你走进夜色中。地铁站入口就在前方。此刻，你只想早点回家。";
   $("step").textContent=lang==="en"?"THE WAY HOME":"回家的路";$ ("bar").style.width="0%";
-  $("actors").innerHTML="";$("passengers").innerHTML="";
+  if(started&&(scene===2||scene===4)&&last<0)playMoodCue("confrontation");
+ $("actors").innerHTML="";$("passengers").innerHTML="";
   const b=document.createElement("button");b.className="choice";b.textContent=lang==="en"?"Going home →":"回家 →";b.onclick=()=>{atEntrance=false;render()};
   $("choices").innerHTML="";$("choices").appendChild(b);return;
  }
@@ -384,7 +385,8 @@ function render(){
   $("chapter").textContent=lang==="en"?"THE TRAIN · FIND A SEAT":"列车上 · 找个座位";
   $("story").textContent=lang==="en"?"You descend into the station and board a nearly empty train. After a long shift, you just want a quiet ride home. Where will you sit?":"你走进车站，登上一列几乎空无一人的列车。忙碌了一整天，你只想安静地坐车回家。你会坐在哪里？";
   $("step").textContent=lang==="en"?"THE RIDE HOME":"回家的路上";$("bar").style.width="0%";
-  $("actors").innerHTML="";$("passengers").innerHTML="";$("choices").innerHTML="";
+  if(started&&(scene===2||scene===4)&&last<0)playMoodCue("confrontation");
+ $("actors").innerHTML="";$("passengers").innerHTML="";$("choices").innerHTML="";
   const opts=lang==="en"?[["Sit by the doors","Easy to get off quickly."],["Sit in the middle","A seat among the carriage."],["Sit at the far end","A quieter corner of the car."]]:[["坐在车门附近","方便尽快下车。"],["坐在车厢中间","选择车厢中部的座位。"],["坐在车厢末端","找一个相对安静的角落。"]];
   const wrap=document.createElement("div");wrap.className="seat-options";
   opts.forEach((o,i)=>{const b=document.createElement("button");b.innerHTML=o[0]+'<small>'+o[1]+'</small>';b.onclick=()=>beginJourney(i);wrap.appendChild(b)});
@@ -394,6 +396,7 @@ function render(){
  const c=copy[lang],last=history.length && history[history.length-1].scene===scene?history[history.length-1].choice:-1;
  $("chapter").textContent=c.chapters[scene];$("story").textContent=c.stories[scene];
  $("step").textContent=`${c.step} ${scene+1} / 5`;$("bar").style.width=((scene+1)/5*100)+"%";
+ if(started&&(scene===2||scene===4)&&last<0)playMoodCue("confrontation");
  $("actors").innerHTML="";
  const jack=document.createElement("div");jack.className="actor hero mood-wary walking";
  jack.innerHTML='<img alt="Jacky, fictional chef character" src="'+npcImages[0]+'"><div class="name">Jacky · 杰基</div><div class="mood">'+(lang==="en"?(scene===0?"Exhausted":scene===1?"Tense":scene===2?"Cornered":scene===3?"Frightened":"Trapped"):(scene===0?"疲惫":scene===1?"紧张":scene===2?"受困":scene===3?"惊恐":"绝境"))+'</div>';
@@ -438,7 +441,7 @@ function choose(i){
  else if(!outcome){
   let b=document.createElement("button");b.className="choice";b.textContent=c.next+" →";
   b.onclick=()=>{
-   const foughtBack=history.some(h=>h.scene===2&&h.choice===1)&&history.some(h=>h.scene===4&&h.choice===1);
+   const foughtBack=history.some(h=>h.scene===2&&h.choice===1)||history.some(h=>h.scene===4&&h.choice===1);
    outcome=foughtBack?"intervened":"tragic";
    setPhase();
    $("chapter").textContent=lang==="en"?(outcome==="tragic"?"SCENE 6 · THE TRAGIC CONSEQUENCE":"SCENE 6 · WRONGFULLY ARRESTED"):(outcome==="tragic"?"场景六 · 悲剧发生":"场景六 · 遭到无端逮捕");
@@ -452,6 +455,7 @@ function choose(i){
  else{let b=document.createElement("button");b.className="choice";b.textContent=lang==="en"?"See the epilogue →":"查看尾声 →";b.onclick=endGame;$("choices").appendChild(b)}
 }
 function endGame(){
+ playMoodCue("ending");
  const c=copy[lang];
  if(outcome==="intervened"){
   $("endKicker").textContent=lang==="en"?"EPILOGUE · WRONGFULLY ARRESTED":"尾声 · 遭到无端逮捕";
@@ -467,33 +471,79 @@ function restart(){scene=0;history=[];started=false;seatChoice=-1;atEntrance=tru
 $("lang").onclick=()=>{lang=lang==="en"?"zh":"en";setLang()};
 $("restart").onclick=restart;$("again").onclick=restart;setLang();
 
-// Subtle ambient Web Audio BGM (starts on first user interaction)
-let bgmCtx=null,bgmGain=null,bgmOn=true,bgmStarted=false;
-function startBGM(){
- if(bgmStarted||!bgmOn)return;
+// Subtle Web Audio interaction sound effects
+let sfxCtx=null,sfxOn=true;
+function playSfx(type="click"){
+ if(!sfxOn)return;
  const AC=window.AudioContext||window.webkitAudioContext;
  if(!AC)return;
- bgmCtx=new AC();
- bgmGain=bgmCtx.createGain();
- bgmGain.gain.value=0.05;
- bgmGain.connect(bgmCtx.destination);
- [110,164.81,196,261.63].forEach((freq,idx)=>{
-  const osc=bgmCtx.createOscillator();
-  const g=bgmCtx.createGain();
-  osc.type=idx===0?"sine":"triangle";
-  osc.frequency.value=freq;
-  g.gain.value=idx===0?0.45:0.15;
-  osc.connect(g);g.connect(bgmGain);
-  osc.start();
- });
- bgmStarted=true;
+ if(!sfxCtx)sfxCtx=new AC();
+ if(sfxCtx.state==="suspended")sfxCtx.resume();
+ const now=sfxCtx.currentTime;
+ const osc=sfxCtx.createOscillator();
+ const g=sfxCtx.createGain();
+ if(type==="transition"){
+  osc.type="sine";
+  osc.frequency.setValueAtTime(220,now);
+  osc.frequency.exponentialRampToValueAtTime(165,now+0.18);
+  g.gain.setValueAtTime(0.06,now);
+  g.gain.exponentialRampToValueAtTime(0.001,now+0.2);
+  osc.connect(g);g.connect(sfxCtx.destination);
+  osc.start(now);osc.stop(now+0.21);
+ }else{
+  osc.type="triangle";
+  osc.frequency.setValueAtTime(520,now);
+  osc.frequency.exponentialRampToValueAtTime(340,now+0.05);
+  g.gain.setValueAtTime(0.05,now);
+  g.gain.exponentialRampToValueAtTime(0.001,now+0.06);
+  osc.connect(g);g.connect(sfxCtx.destination);
+  osc.start(now);osc.stop(now+0.07);
+ }
 }
-document.addEventListener("pointerdown",startBGM,{once:true});
-$("bgmBtn").onclick=()=>{
- bgmOn=!bgmOn;
- $("bgmBtn").textContent=bgmOn?"🔊":"🔇";
- if(bgmOn){if(!bgmStarted)startBGM();else if(bgmGain)bgmGain.gain.value=0.05;if(bgmCtx&&bgmCtx.state==="suspended")bgmCtx.resume();}
- else if(bgmGain){bgmGain.gain.value=0;}
+function playMoodCue(mood){
+ if(!sfxOn)return;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ if(!sfxCtx)sfxCtx=new AC();
+ if(sfxCtx.state==="suspended")sfxCtx.resume();
+ const now=sfxCtx.currentTime;
+ if(mood==="confrontation"){
+  // Tense low pulse + minor second dissonance
+  [[98,0,0.9],[103.83,0.15,0.85],[146.83,0.3,0.8]].forEach(([f,delay,dur])=>{
+   const osc=sfxCtx.createOscillator(),g=sfxCtx.createGain();
+   osc.type="sawtooth";
+   const filter=sfxCtx.createBiquadFilter();
+   filter.type="lowpass";filter.frequency.value=380;
+   osc.frequency.setValueAtTime(f,now+delay);
+   g.gain.setValueAtTime(0.001,now+delay);
+   g.gain.linearRampToValueAtTime(0.035,now+delay+0.12);
+   g.gain.exponentialRampToValueAtTime(0.001,now+delay+dur);
+   osc.connect(filter);filter.connect(g);g.connect(sfxCtx.destination);
+   osc.start(now+delay);osc.stop(now+delay+dur+0.05);
+  });
+ }else if(mood==="ending"){
+  // Slow descending somber minor progression
+  [[220,0,1.4],[196,0.9,1.4],[174.61,1.8,1.5],[164.81,2.7,2.0]].forEach(([f,delay,dur])=>{
+   const osc=sfxCtx.createOscillator(),g=sfxCtx.createGain();
+   osc.type="sine";
+   osc.frequency.setValueAtTime(f,now+delay);
+   g.gain.setValueAtTime(0.001,now+delay);
+   g.gain.linearRampToValueAtTime(0.05,now+delay+0.2);
+   g.gain.exponentialRampToValueAtTime(0.001,now+delay+dur);
+   osc.connect(g);g.connect(sfxCtx.destination);
+   osc.start(now+delay);osc.stop(now+delay+dur+0.05);
+  });
+ }
+}
+document.addEventListener("click",e=>{
+ const btn=e.target.closest("button");
+ if(!btn||btn.id==="sfxBtn")return;
+ playSfx(btn.textContent.includes("→")?"transition":"click");
+});
+$("sfxBtn").onclick=()=>{
+ sfxOn=!sfxOn;
+ $("sfxBtn").textContent=sfxOn?"🔊":"🔇";
+ if(sfxOn)playSfx("click");
 };
 </script>
 </body></html>
